@@ -1,35 +1,55 @@
-// import React from 'react';
-import Hero from './components/Hero';
-import Navbar from './components/Navbar';
-import ProfessionalSummary from './components/ProfessionalSummary';
-import TechnicalShowcase from './components/TechnicalShowcase';
-import Projects from './components/Projects';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
-import ScrollToTop from './components/ScrollToTop';
+import { MotionConfig } from 'framer-motion';
+import { ShaderBackground } from './components/background/ShaderBackground';
+import { Navbar } from './components/layout/Navbar';
+import { AboutBento } from './components/sections/AboutBento';
+import { AchievementsCreator } from './components/sections/AchievementsCreator';
+import { ContactFooter } from './components/sections/ContactFooter';
+import { FlagshipProjects } from './components/sections/FlagshipProjects';
+import { Hero } from './components/sections/Hero';
+import { JourneyTimeline } from './components/sections/JourneyTimeline';
+import { SkillsMatrix } from './components/sections/SkillsMatrix';
+import { CommandPalette } from './components/ui/CommandPalette';
+import { CustomCursor } from './components/ui/CustomCursor';
+import { Preloader } from './components/ui/Preloader';
+import { SmoothScroll } from './components/ui/SmoothScroll';
+import { ToastContainer } from './components/ui/ToastContainer';
+import { PortfolioUIProvider } from './context/ThemeContext';
 
 function App() {
   return (
-    <div className="min-h-screen bg-gray-900">
-      <Navbar />
-      <div id="home">
-        <Hero />
-      </div>
-      <div id="about">
-        <ProfessionalSummary />
-      </div>
-      <div id="skills">
-        <TechnicalShowcase />
-      </div>
-      <div id="projects">
-        <Projects />
-      </div>
-      <div id="contact">
-        <Contact />
-      </div>
-      <Footer />
-      <ScrollToTop />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <PortfolioUIProvider>
+        <SmoothScroll>
+          <div className="relative isolate min-h-screen text-zinc-100 selection:bg-accent/30 selection:text-white">
+            {/* Persistent Live WebGL Fluid Aurora & Architectural Grid */}
+            <ShaderBackground />
+
+            {/* Entrance Curtain & Interactive Chrome */}
+            <Preloader />
+            <CustomCursor />
+            <CommandPalette />
+            <ToastContainer />
+
+            {/* Sticky Glass Dock Navigation & Telemetry */}
+            <Navbar />
+
+            {/* Main Narrative Flow */}
+            <main className="relative z-10">
+              <Hero />
+              <AboutBento />
+              <FlagshipProjects />
+              <SkillsMatrix />
+              <JourneyTimeline />
+              <AchievementsCreator />
+            </main>
+
+            <div className="relative z-10">
+              <ContactFooter />
+            </div>
+          </div>
+        </SmoothScroll>
+      </PortfolioUIProvider>
+    </MotionConfig>
   );
 }
 
