@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AmbientTheme, ToastItem } from '../types/portfolio';
-import { PortfolioUIContext, THEME_METAS, THEME_ORDER } from './portfolioUI';
+import { PortfolioUIContext, THEME_METAS } from './portfolioUI';
 
 export const PortfolioUIProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<AmbientTheme>('obsidian-cyan');
+  const [theme] = useState<AmbientTheme>('obsidian-cyan');
   const [commandOpen, setCommandOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -39,23 +39,6 @@ export const PortfolioUIProvider: React.FC<{ children: React.ReactNode }> = ({ c
     [dismissToast]
   );
 
-  const setTheme = useCallback(
-    (next: AmbientTheme) => {
-      setThemeState(next);
-      pushToast(`Atmosphere · ${THEME_METAS[next].label}`, 'Ambient WebGL shader & accents synced.');
-    },
-    [pushToast]
-  );
-
-  const cycleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const idx = THEME_ORDER.indexOf(prev);
-      const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
-      pushToast(`Atmosphere · ${THEME_METAS[next].label}`, 'Ambient WebGL shader & accents synced.');
-      return next;
-    });
-  }, [pushToast]);
-
   const copyToClipboard = useCallback(
     async (value: string, label: string) => {
       try {
@@ -73,8 +56,6 @@ export const PortfolioUIProvider: React.FC<{ children: React.ReactNode }> = ({ c
       value={{
         theme,
         themeMeta: THEME_METAS[theme],
-        setTheme,
-        cycleTheme,
         commandOpen,
         setCommandOpen,
         toasts,

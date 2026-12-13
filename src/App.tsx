@@ -1,12 +1,13 @@
 import { MotionConfig } from 'framer-motion';
 import { ShaderBackground } from './components/background/ShaderBackground';
 import { Navbar } from './components/layout/Navbar';
+import { JourneyLine } from './components/layout/JourneyLine';
 import { AboutBento } from './components/sections/AboutBento';
 import { AchievementsCreator } from './components/sections/AchievementsCreator';
 import { ContactFooter } from './components/sections/ContactFooter';
 import { FlagshipProjects } from './components/sections/FlagshipProjects';
 import { Hero } from './components/sections/Hero';
-import { JourneyTimeline } from './components/sections/JourneyTimeline';
+import { RouteAtlas } from './components/sections/RouteAtlas';
 import { SkillsMatrix } from './components/sections/SkillsMatrix';
 import { CommandPalette } from './components/ui/CommandPalette';
 import { CustomCursor } from './components/ui/CustomCursor';
@@ -21,28 +22,21 @@ function App() {
       <PortfolioUIProvider>
         <SmoothScroll>
           <div className="relative isolate min-h-screen text-zinc-100 selection:bg-accent/30 selection:text-white">
-            {/* Persistent Live WebGL Fluid Aurora & Architectural Grid */}
             <ShaderBackground />
-
-            {/* Entrance Curtain & Interactive Chrome */}
             <Preloader />
             <CustomCursor />
             <CommandPalette />
             <ToastContainer />
-
-            {/* Sticky Glass Dock Navigation & Telemetry */}
             <Navbar />
-
-            {/* Main Narrative Flow */}
+            <JourneyLine />
             <main className="relative z-10">
               <Hero />
-              <AboutBento />
+              <RouteAtlas />
               <FlagshipProjects />
+              <AboutBento />
               <SkillsMatrix />
-              <JourneyTimeline />
               <AchievementsCreator />
             </main>
-
             <div className="relative z-10">
               <ContactFooter />
             </div>

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -18,203 +18,184 @@ import { FlagshipInteractivePreview } from './ProjectPreviews';
 
 const LAB_CATEGORIES: LabCategory[] = ['All', 'Daily Expo Apps', 'Full-Stack Archive', 'Hackathons'];
 
+/** Sticky stacking chapter card: scale driven by overall stack progress, top offset grows per index. */
+const StackCard: React.FC<{
+  project: FlagshipProject;
+  index: number;
+  total: number;
+  containerRef: React.RefObject<HTMLDivElement>;
+  onInspect: (p: FlagshipProject) => void;
+}> = ({ project, index, total, containerRef, onInspect }) => {
+  const { scrollYProgress } = useScroll({ target: containerRef, offset: ['start start', 'end end'] });
+  const targetScale = 1 - (total - 1 - index) * 0.05;
+  const scale = useTransform(scrollYProgress, [index / total, 1], [1, targetScale]);
+
+  return (
+    <div
+      className="sticky flex items-start justify-center px-2 sm:px-4"
+      style={{ top: `${88 + index * 18}px` }}
+    >
+      <motion.div
+        style={{ scale, transformOrigin: 'top center' }}
+        className="w-full max-w-6xl will-change-transform"
+      >
+        <SpotlightCard className="p-5 sm:p-8 lg:p-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-mono text-xs font-semibold text-accent">{project.index}</span>
+                <span className="h-px w-6 bg-white/15" />
+                <span className="font-mono text-[11px] text-zinc-400">{project.period}</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-accent/10 border border-accent/25 font-mono text-[10px] text-accent tracking-wider">
+                  {project.status}
+                </span>
+              </div>
+
+              <div>
+                <h3 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight">
+                  {project.title}
+                </h3>
+                <p className="text-sm sm:text-base text-accent/90 font-medium mt-1">{project.subtitle}</p>
+              </div>
+
+              <p className="text-sm sm:text-base text-zinc-300/90 leading-relaxed">{project.description}</p>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                {project.metrics.map((m) => (
+                  <div key={m.label} className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                    <div className="font-mono text-[10px] text-zinc-500 uppercase truncate">{m.label}</div>
+                    <div className="text-xs sm:text-sm font-semibold text-white mt-0.5 truncate">{m.value}</div>
+                  </div>
+                ))}
+              </div>
+
+              <ul className="space-y-2">
+                {project.highlights.map((bullet) => (
+                  <li key={bullet} className="flex items-start gap-2.5 text-xs sm:text-sm text-zinc-300">
+                    <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                {project.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.09] font-mono text-[11px] text-zinc-300"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                {project.liveUrl && (
+                  <MagneticButton
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    cursorLabel="LIVE ↗"
+                    className="relative isolate overflow-hidden px-5 py-2.5 rounded-full text-xs font-semibold text-[#05060a] gap-1.5 hover:brightness-110"
+                    ariaLabel={`Open ${project.title} live site`}
+                  >
+                    <span
+                      className="absolute inset-0 z-0"
+                      style={{ background: 'linear-gradient(120deg, #ffffff 0%, rgb(var(--accent-rgb)) 100%)' }}
+                    />
+                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                      <span>{project.liveLabel || 'Visit Live'}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </span>
+                  </MagneticButton>
+                )}
+                <MagneticButton
+                  onClick={() => onInspect(project)}
+                  cursorLabel="SPECS"
+                  className="px-4 py-2.5 rounded-full glass-panel hover:border-white/25 text-xs font-medium text-white gap-1.5"
+                >
+                  <Layers className="w-3.5 h-3.5 text-accent" />
+                  <span>Inspect Architecture</span>
+                </MagneticButton>
+                {project.githubUrl && (
+                  <MagneticButton
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    cursorLabel="CODE"
+                    ariaLabel={`${project.title} GitHub`}
+                    className="w-10 h-10 rounded-full glass-panel hover:border-white/25 text-zinc-300 hover:text-white"
+                  >
+                    <Github className="w-4 h-4" />
+                  </MagneticButton>
+                )}
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative">
+                <div
+                  className="absolute -inset-3 rounded-2xl blur-2xl opacity-25 pointer-events-none"
+                  style={{ background: 'radial-gradient(circle at 50% 40%, rgb(var(--accent-rgb)), transparent 70%)' }}
+                />
+                <div className="relative min-h-[300px] sm:min-h-[330px]">
+                  <FlagshipInteractivePreview kind={project.previewKind} />
+                </div>
+                <div className="mt-2.5 flex items-center justify-between px-1 font-mono text-[10px] text-zinc-500">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3 text-accent" />
+                    Interactive preview
+                  </span>
+                  <span>{project.role}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </SpotlightCard>
+      </motion.div>
+    </div>
+  );
+};
+
 export const FlagshipProjects: React.FC = () => {
   const [selectedCase, setSelectedCase] = useState<FlagshipProject | null>(null);
   const [labFilter, setLabFilter] = useState<LabCategory>('All');
+  const stackRef = useRef<HTMLDivElement | null>(null);
 
   const filteredLabs =
-    labFilter === 'All'
-      ? LAB_PROJECTS
-      : LAB_PROJECTS.filter((project) => project.category === labFilter);
+    labFilter === 'All' ? LAB_PROJECTS : LAB_PROJECTS.filter((p) => p.category === labFilter);
 
   return (
     <section id="projects" className="relative py-24 sm:py-32 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <SectionHeading
-          eyebrow="02 / Selected Production Systems"
+          eyebrow="Selected Production Systems"
           title={
             <>
               Built for real users.{' '}
-              <span className="font-serif italic font-normal text-accent-gradient">
-                Deployed live.
-              </span>
+              <span className="font-serif italic font-normal text-accent-gradient">Deployed live.</span>
             </>
           }
-          description="Try the interactive previews inside each flagship platform below — or inspect the underlying system architecture and visit the live production URLs."
+          description="Four chapters — each a system with real daily users. Scroll and watch them stack; try the interactive previews inside."
         />
 
-        {/* Flagship Scroll-Choreographed Case Studies */}
-        <div className="space-y-8 sm:space-y-10">
-          {FLAGSHIP_PROJECTS.map((project, index) => {
-            const reversed = index % 2 === 1;
-            return (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.16 }}
-                transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <SpotlightCard className="p-5 sm:p-8 lg:p-10">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                    {/* Case Study Narrative Column */}
-                    <div
-                      className={`lg:col-span-6 space-y-5 ${
-                        reversed ? 'lg:order-2' : 'lg:order-1'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className="font-mono text-xs font-semibold text-accent">
-                          {project.index}
-                        </span>
-                        <span className="h-px w-6 bg-white/15" />
-                        <span className="font-mono text-[11px] text-zinc-400">
-                          {project.period}
-                        </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-accent/10 border border-accent/25 font-mono text-[10px] text-accent tracking-wider">
-                          {project.status}
-                        </span>
-                      </div>
-
-                      <div>
-                        <h3 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight">
-                          {project.title}
-                        </h3>
-                        <p className="text-sm sm:text-base text-accent/90 font-medium mt-1">
-                          {project.subtitle}
-                        </p>
-                      </div>
-
-                      <p className="text-sm sm:text-base text-zinc-300/90 leading-relaxed">
-                        {project.description}
-                      </p>
-
-                      {/* Key Metrics Row */}
-                      <div className="grid grid-cols-3 gap-2.5">
-                        {project.metrics.map((m) => (
-                          <div
-                            key={m.label}
-                            className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]"
-                          >
-                            <div className="font-mono text-[10px] text-zinc-500 uppercase truncate">
-                              {m.label}
-                            </div>
-                            <div className="text-xs sm:text-sm font-semibold text-white mt-0.5 truncate">
-                              {m.value}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Bullet Highlights */}
-                      <ul className="space-y-2">
-                        {project.highlights.map((bullet) => (
-                          <li
-                            key={bullet}
-                            className="flex items-start gap-2.5 text-xs sm:text-sm text-zinc-300"
-                          >
-                            <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-                            <span>{bullet}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {/* Tech Stack Pills */}
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {project.stack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.09] font-mono text-[11px] text-zinc-300"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-
-                      {/* Action Buttons */}
-                      <div className="flex flex-wrap items-center gap-3 pt-2">
-                        {project.liveUrl && (
-                          <MagneticButton
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            cursorLabel="LIVE ↗"
-                            className="relative isolate overflow-hidden px-5 py-2.5 rounded-full text-xs font-semibold text-[#05060a] gap-1.5 hover:brightness-110"
-                            ariaLabel={`Open ${project.title} live site`}
-                          >
-                            <span
-                              className="absolute inset-0 z-0"
-                              style={{
-                                background:
-                                  'linear-gradient(120deg, #ffffff 0%, rgb(var(--accent-rgb)) 100%)',
-                              }}
-                            />
-                            <span className="relative z-10 inline-flex items-center gap-1.5">
-                              <span>{project.liveLabel || 'Visit Live'}</span>
-                              <ArrowUpRight className="w-3.5 h-3.5" />
-                            </span>
-                          </MagneticButton>
-                        )}
-
-                        <MagneticButton
-                          onClick={() => setSelectedCase(project)}
-                          cursorLabel="SPECS"
-                          className="px-4 py-2.5 rounded-full glass-panel hover:border-white/25 text-xs font-medium text-white gap-1.5"
-                        >
-                          <Layers className="w-3.5 h-3.5 text-accent" />
-                          <span>Inspect Architecture</span>
-                        </MagneticButton>
-
-                        {project.githubUrl && (
-                          <MagneticButton
-                            href={project.githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            cursorLabel="CODE"
-                            ariaLabel={`${project.title} GitHub`}
-                            className="w-10 h-10 rounded-full glass-panel hover:border-white/25 text-zinc-300 hover:text-white"
-                          >
-                            <Github className="w-4 h-4" />
-                          </MagneticButton>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Interactive Live Preview Stage */}
-                    <div
-                      className={`lg:col-span-6 ${
-                        reversed ? 'lg:order-1' : 'lg:order-2'
-                      }`}
-                    >
-                      <div className="relative">
-                        <div
-                          className="absolute -inset-3 rounded-2xl blur-2xl opacity-25 pointer-events-none"
-                          style={{
-                            background:
-                              'radial-gradient(circle at 50% 40%, rgb(var(--accent-rgb)), transparent 70%)',
-                          }}
-                        />
-                        <div className="relative min-h-[300px] sm:min-h-[330px]">
-                          <FlagshipInteractivePreview kind={project.previewKind} />
-                        </div>
-                        <div className="mt-2.5 flex items-center justify-between px-1 font-mono text-[10px] text-zinc-500">
-                          <span className="inline-flex items-center gap-1.5">
-                            <Sparkles className="w-3 h-3 text-accent" />
-                            Interactive mini-preview · click controls above
-                          </span>
-                          <span>{project.role}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </SpotlightCard>
-              </motion.div>
-            );
-          })}
+        {/* Sticky stacking chapters */}
+        <div ref={stackRef} className="relative">
+          {FLAGSHIP_PROJECTS.map((project, index) => (
+            <div key={project.id} className="mb-10 last:mb-0">
+              <StackCard
+                project={project}
+                index={index}
+                total={FLAGSHIP_PROJECTS.length}
+                containerRef={stackRef}
+                onInspect={setSelectedCase}
+              />
+            </div>
+          ))}
         </div>
 
-        {/* Labs, Daily Expo Apps & Full-Stack Archive */}
-        <div className="mt-20 sm:mt-28">
+        {/* Labs archive */}
+        <div className="mt-24 sm:mt-32">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
               <div className="font-mono text-xs uppercase tracking-[0.22em] text-accent mb-2">
@@ -224,8 +205,6 @@ export const FlagshipProjects: React.FC = () => {
                 Daily Expo Apps, Hackathons &amp; Classics
               </h3>
             </div>
-
-            {/* Category Filter Pills with Framer Motion layoutId */}
             <div className="flex flex-wrap gap-1.5 p-1.5 rounded-full glass-panel w-fit">
               {LAB_CATEGORIES.map((category) => {
                 const active = labFilter === category;
@@ -275,7 +254,6 @@ export const FlagshipProjects: React.FC = () => {
                           <div className="absolute inset-0 bg-gradient-to-t from-[#05060a]/80 via-transparent to-transparent" />
                         </div>
                       )}
-
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                           {item.category}
@@ -286,16 +264,11 @@ export const FlagshipProjects: React.FC = () => {
                           </span>
                         )}
                       </div>
-
                       <h4 className="font-display text-xl font-bold text-white group-hover:text-accent transition-colors">
                         {item.title}
                       </h4>
-
-                      <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                        {item.summary}
-                      </p>
+                      <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">{item.summary}</p>
                     </div>
-
                     <div className="space-y-4">
                       <div className="flex flex-wrap gap-1.5">
                         {item.stack.map((tech) => (
@@ -307,7 +280,6 @@ export const FlagshipProjects: React.FC = () => {
                           </span>
                         ))}
                       </div>
-
                       <div className="flex items-center gap-4 pt-3 border-t border-white/[0.07] text-xs">
                         {item.githubUrl && (
                           <a
@@ -343,7 +315,7 @@ export const FlagshipProjects: React.FC = () => {
         </div>
       </div>
 
-      {/* Engineering Architecture Case Study Modal */}
+      {/* Architecture modal */}
       <AnimatePresence>
         {selectedCase && (
           <motion.div
@@ -387,20 +359,14 @@ export const FlagshipProjects: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2">
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-rose-300">
-                    The Challenge
-                  </div>
-                  <p className="text-sm text-zinc-300 leading-relaxed">
-                    {selectedCase.architecture.challenge}
-                  </p>
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-rose-300">The Challenge</div>
+                  <p className="text-sm text-zinc-300 leading-relaxed">{selectedCase.architecture.challenge}</p>
                 </div>
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2">
                   <div className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
                     The Engineering Solution
                   </div>
-                  <p className="text-sm text-zinc-300 leading-relaxed">
-                    {selectedCase.architecture.solution}
-                  </p>
+                  <p className="text-sm text-zinc-300 leading-relaxed">{selectedCase.architecture.solution}</p>
                 </div>
               </div>
 
@@ -432,17 +398,13 @@ export const FlagshipProjects: React.FC = () => {
                     </span>
                   ))}
                 </div>
-
                 {selectedCase.liveUrl && (
                   <a
                     href={selectedCase.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[#05060a]"
-                    style={{
-                      background:
-                        'linear-gradient(120deg, #ffffff 0%, rgb(var(--accent-rgb)) 100%)',
-                    }}
+                    style={{ background: 'linear-gradient(120deg, #ffffff 0%, rgb(var(--accent-rgb)) 100%)' }}
                   >
                     <span>Launch Live</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />

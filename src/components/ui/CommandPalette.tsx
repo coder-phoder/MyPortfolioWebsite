@@ -13,7 +13,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
-import { THEME_METAS, THEME_ORDER, usePortfolioUI } from '../../context/portfolioUI';
+import { usePortfolioUI } from '../../context/portfolioUI';
 import { FLAGSHIP_PROJECTS, NAV_ITEMS, PERSONAL_INFO } from '../../data/portfolioData';
 import { smoothScrollTo } from '../../utils/scroll';
 
@@ -27,7 +27,7 @@ interface CommandItem {
 }
 
 export const CommandPalette: React.FC = () => {
-  const { commandOpen, setCommandOpen, setTheme, copyToClipboard } = usePortfolioUI();
+  const { commandOpen, setCommandOpen, copyToClipboard } = usePortfolioUI();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -102,17 +102,8 @@ export const CommandPalette: React.FC = () => {
       },
     ];
 
-    const themeActions: CommandItem[] = THEME_ORDER.map((id) => ({
-      id: `theme-${id}`,
-      group: 'Atmosphere',
-      label: `Switch Atmosphere → ${THEME_METAS[id].label}`,
-      hint: 'WebGL Shader',
-      icon: Palette,
-      action: () => setTheme(id),
-    }));
-
-    return [...navActions, ...projectActions, ...quickActions, ...themeActions];
-  }, [copyToClipboard, setTheme]);
+    return [...navActions, ...projectActions, ...quickActions];
+  }, [copyToClipboard]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

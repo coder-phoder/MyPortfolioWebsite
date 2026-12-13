@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { usePortfolioUI } from '../../context/portfolioUI';
+import { journeyColorsAt } from '../../utils/scroll';
 
 const VERTEX_SHADER = `
 attribute vec2 a_position;
@@ -149,6 +150,7 @@ export const ShaderBackground: React.FC = () => {
   const { themeMeta } = usePortfolioUI();
   const [webglReady, setWebglReady] = useState(true);
 
+  // Manual atmosphere still lerps in when set, but journey colour (scroll) always wins per-frame.
   const targetColorsRef = useRef(themeMeta.shaderColors);
   useEffect(() => {
     targetColorsRef.current = themeMeta.shaderColors;
@@ -282,11 +284,15 @@ export const ShaderBackground: React.FC = () => {
       scrollState.current += (scrollState.target - scrollState.current) * 0.08;
       scrollState.velocity *= 0.9;
 
-      const tgt = targetColorsRef.current;
-      lerpColor(curColors.base, tgt.base, 0.045);
-      lerpColor(curColors.primary, tgt.primary, 0.045);
-      lerpColor(curColors.secondary, tgt.secondary, 0.045);
-      lerpColor(curColors.tertiary, tgt.tertiary, 0.045);
+      // Journey colour: shader hue follows the Ahmedabad→Paderborn scroll arc.
+      const journey = journeyColorsAt(scrollState.current);
+      const primary: [number, number, number] = [journey.accent[0] / 255, journey.accent[1] / 255, journey.accent[2] / 255];
+      const secondary: [number, number, number] = [journey.secondary[0] / 255, journey.secondary[1] / 255, journey.secondary[2] / 255];
+      const tertiary: [number, number, number] = [journey.tertiary[0] / 255, journey.tertiary[1] / 255, journey.tertiary[2] / 255];
+      lerpColor(curColors.base, journey.base, 0.045);
+      lerpColor(curColors.primary, primary, 0.045);
+      lerpColor(curColors.secondary, secondary, 0.045);
+      lerpColor(curColors.tertiary, tertiary, 0.045);
 
       gl.uniform1f(uTime, elapsed);
       gl.uniform2f(uResolution, canvas.width, canvas.height);

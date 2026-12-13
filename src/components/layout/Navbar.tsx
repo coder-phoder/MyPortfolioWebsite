@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { Command, FileText, Menu, X } from 'lucide-react';
-import { THEME_METAS, THEME_ORDER, usePortfolioUI } from '../../context/portfolioUI';
+import { usePortfolioUI } from '../../context/portfolioUI';
 import { NAV_ITEMS, PERSONAL_INFO } from '../../data/portfolioData';
 import { smoothScrollTo } from '../../utils/scroll';
 
@@ -27,7 +27,7 @@ export const Navbar: React.FC = () => {
     restDelta: 0.001,
   });
 
-  const { theme, setTheme, setCommandOpen } = usePortfolioUI();
+  const { setCommandOpen } = usePortfolioUI();
   const [activeId, setActiveId] = useState('home');
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -131,32 +131,6 @@ export const Navbar: React.FC = () => {
 
           {/* Right Controls: Theme Swatches, Cmd+K, CV, Mobile Menu */}
           <div className="pointer-events-auto flex items-center gap-2">
-            {/* Ambient Shader Theme Switcher */}
-            <div
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-2 rounded-full glass-panel"
-              role="group"
-              aria-label="Ambient shader atmosphere"
-            >
-              {THEME_ORDER.map((id) => {
-                const meta = THEME_METAS[id];
-                const selected = theme === id;
-                return (
-                  <button
-                    key={id}
-                    onClick={() => setTheme(id)}
-                    title={`Atmosphere: ${meta.label}`}
-                    aria-label={`Switch atmosphere to ${meta.label}`}
-                    className={`w-4 h-4 rounded-full transition-transform duration-200 flex items-center justify-center ${
-                      selected ? 'scale-110 ring-2 ring-white/80 ring-offset-1 ring-offset-[#05060a]' : 'opacity-65 hover:opacity-100 hover:scale-105'
-                    }`}
-                    style={{
-                      background: `linear-gradient(135deg, ${meta.swatch}, ${meta.secondarySwatch})`,
-                    }}
-                  />
-                );
-              })}
-            </div>
-
             {/* Cmd+K Command Center trigger */}
             <button
               onClick={() => setCommandOpen(true)}
@@ -224,26 +198,6 @@ export const Navbar: React.FC = () => {
             </div>
 
             <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[11px] text-zinc-400">Shader:</span>
-                {THEME_ORDER.map((id) => {
-                  const meta = THEME_METAS[id];
-                  return (
-                    <button
-                      key={id}
-                      onClick={() => setTheme(id)}
-                      className={`w-5 h-5 rounded-full ${
-                        theme === id ? 'ring-2 ring-white ring-offset-1 ring-offset-[#05060a]' : 'opacity-65'
-                      }`}
-                      style={{
-                        background: `linear-gradient(135deg, ${meta.swatch}, ${meta.secondarySwatch})`,
-                      }}
-                      aria-label={meta.label}
-                    />
-                  );
-                })}
-              </div>
-
               <button
                 onClick={() => {
                   setMobileOpen(false);
