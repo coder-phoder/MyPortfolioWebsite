@@ -1,50 +1,41 @@
-import { MotionConfig } from 'framer-motion';
-import { ShaderBackground } from './components/background/ShaderBackground';
-import { Navbar } from './components/layout/Navbar';
-import { JourneyLine } from './components/layout/JourneyLine';
-import { AboutBento } from './components/sections/AboutBento';
-import { AchievementsCreator } from './components/sections/AchievementsCreator';
-import { ContactFooter } from './components/sections/ContactFooter';
-import { FlagshipProjects } from './components/sections/FlagshipProjects';
-import { Hero } from './components/sections/Hero';
-import { RouteAtlas } from './components/sections/RouteAtlas';
-import { SkillsMatrix } from './components/sections/SkillsMatrix';
-import { CommandPalette } from './components/ui/CommandPalette';
-import { CustomCursor } from './components/ui/CustomCursor';
-import { Preloader } from './components/ui/Preloader';
-import { SmoothScroll } from './components/ui/SmoothScroll';
-import { ToastContainer } from './components/ui/ToastContainer';
-import { PortfolioUIProvider } from './context/ThemeContext';
+import { Rail, SlashBand, Unroll } from './components/Scroll';
+import Embers from './components/Embers';
+import Hero from './scenes/Hero';
+import Person from './scenes/Person';
+import { Archive, Works } from './scenes/Works';
+import Craft from './scenes/Craft';
+import { Honors, Path } from './scenes/Path';
+import Colophon from './scenes/Colophon';
 
-function App() {
+export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <PortfolioUIProvider>
-        <SmoothScroll>
-          <div className="relative isolate min-h-screen text-zinc-100 selection:bg-accent/30 selection:text-white">
-            <ShaderBackground />
-            <Preloader />
-            <CustomCursor />
-            <CommandPalette />
-            <ToastContainer />
-            <Navbar />
-            <JourneyLine />
-            <main className="relative z-10">
-              <Hero />
-              <RouteAtlas />
-              <FlagshipProjects />
-              <AboutBento />
-              <SkillsMatrix />
-              <AchievementsCreator />
-            </main>
-            <div className="relative z-10">
-              <ContactFooter />
-            </div>
-          </div>
-        </SmoothScroll>
-      </PortfolioUIProvider>
-    </MotionConfig>
+    <>
+      <a
+        href="#person"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-hagane focus:px-4 focus:py-2 focus:font-mincho focus:text-sumi"
+      >
+        Skip to the content
+      </a>
+
+      <Unroll />
+      <Embers />
+      <Rail />
+
+      {/* Bottom room on phones, where the rail sits across the screen. */}
+      <main className="relative z-10 pb-16 lg:pb-0">
+        <Hero />
+        <SlashBand seed={2} />
+        <Person />
+        <SlashBand flip seed={5} />
+        <Works />
+        <Archive />
+        <SlashBand seed={7} />
+        <Craft />
+        <Path />
+        <Honors />
+        <SlashBand flip seed={11} />
+        <Colophon />
+      </main>
+    </>
   );
 }
-
-export default App;

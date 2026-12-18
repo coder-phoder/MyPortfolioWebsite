@@ -1,53 +1,24 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Syne"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
-        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        // Shippori Mincho B1: brush-cut Japanese serif, carries Latin + kana.
+        mincho: ['"Shippori Mincho B1"', '"Hiragino Mincho ProN"', 'Georgia', 'serif'],
+        // Zen Kaku Gothic New: clean Japanese gothic for running text.
+        kaku: ['"Zen Kaku Gothic New"', '"Hiragino Sans"', 'system-ui', 'sans-serif'],
       },
       colors: {
-        obsidian: {
-          950: '#05060a',
-          900: '#090b12',
-          850: '#0d1019',
-          800: '#121622',
-        },
-        accent: {
-          DEFAULT: 'rgb(var(--accent-rgb) / <alpha-value>)',
-          secondary: 'rgb(var(--accent-secondary-rgb) / <alpha-value>)',
-          tertiary: 'rgb(var(--accent-tertiary-rgb) / <alpha-value>)',
-        },
+        // Ink, steel, blood, bone: cold ground, two accents, nothing warm.
+        sumi: { DEFAULT: '#0d0f12', deep: '#06070a', soft: '#14181e', veil: '#272d36' },
+        hagane: { DEFAULT: '#7fb3d1', pale: '#aed5ea', deep: '#44718f' },
+        chi: { DEFAULT: '#a8201f', bright: '#c93229', pale: '#d9604f', deep: '#6f1514' },
+        ai: { DEFAULT: '#1b2c45', deep: '#0f1a2a' },
+        kinu: { DEFAULT: '#e6e2da', dim: '#b2ada2', mute: '#928f86' },
       },
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-      },
-      keyframes: {
-        shimmer: {
-          '0%': { backgroundPosition: '200% 0' },
-          '100%': { backgroundPosition: '-200% 0' },
-        },
-        'pulse-soft': {
-          '0%, 100%': { opacity: '0.45', transform: 'scale(1)' },
-          '50%': { opacity: '0.9', transform: 'scale(1.06)' },
-        },
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-8px)' },
-        },
-        beam: {
-          '0%': { transform: 'translateX(-100%)' },
-          '100%': { transform: 'translateX(200%)' },
-        },
-      },
-      animation: {
-        shimmer: 'shimmer 6s linear infinite',
-        'pulse-soft': 'pulse-soft 3.5s ease-in-out infinite',
-        float: 'float 6s ease-in-out infinite',
-        beam: 'beam 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite',
+      maxWidth: {
+        measure: '34rem',
       },
     },
   },
